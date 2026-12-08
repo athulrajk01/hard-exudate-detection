@@ -28,15 +28,7 @@ def get_base64_image(image_path):
             return base64.b64encode(img_file.read()).decode()
     return ""
 
-img_b64 = get_base64_image("retina_bg.jpeg")
-if not img_b64:
-    img_b64 = get_base64_image("retina_bg.jpeg")
-
-if img_b64:
-    img_src = f"data:image/jpeg;base64,{img_b64}"
-else:
-    img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
-
+img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
 # --- EXTENSIVE CUSTOM CSS FOR PREMIUM MEDICAL UI ---
 st.markdown("""
 <style>
