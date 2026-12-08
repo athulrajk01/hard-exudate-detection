@@ -7,4 +7,5 @@ matplotlib
 albumentations
 segmentation-models-pytorch
 tqdm
+gdown
 scikit-learn
