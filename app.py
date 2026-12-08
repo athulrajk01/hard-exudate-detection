@@ -21,14 +21,9 @@ st.set_page_config(page_title="RetinaAI Dashboard", layout="wide", initial_sideb
 if "page" not in st.session_state:
     st.session_state.page = "Home"
 
-# --- ROBUST IMAGE LOADER ---
-def get_base64_image(image_path):
-    if os.path.exists(image_path):
-        with open(image_path, "rb") as img_file:
-            return base64.b64encode(img_file.read()).decode()
-    return ""
-
+# --- ONLINE IMAGE FALLBACK ---
 img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
+
 # --- EXTENSIVE CUSTOM CSS FOR PREMIUM MEDICAL UI ---
 st.markdown("""
 <style>
@@ -282,35 +277,46 @@ def predict_full_image(model, img_rgb, device):
 # --- PAGE ROUTING ---
 
 if st.session_state.page == "Home":
-    st.markdown(f"""
-<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 0; flex-wrap: wrap;">
-<div style="flex: 1; min-width: 300px; padding-right: 40px;">
-<div class="hero-title">Hard Exudate<br><span>Detection</span></div>
-<div class="hero-subtitle">in Retinal Fundus Images using<br>Supervised Deep Learning</div>
-<div class="hero-text">An AI-powered system for automatic detection of hard exudates in retinal fundus images, aiding in early diagnosis and management of diabetic retinopathy.</div>
-</div>
+    # Hero Section (Using Streamlit columns to ensure image renders)
+    hero_left, hero_right = st.columns([1.2, 1])
 
-<div style="flex: 1; min-width: 350px; display: flex; justify-content: center;">
-<div style="position: relative; width: 400px; height: 350px;">
-<div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
-<div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
-<div style="position: absolute; top: 20px; left: 10px; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 1;">
-<img src="{img_src}" style="width: 100%; height: 100%; object-fit: cover;">
-<div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite;"></div>
-</div>
-<div style="position: absolute; top: 170px; left: 310px; width: 60px; height: 3px; background: #00A8FF; box-shadow: 0 0 10px #00A8FF; z-index: 1;"></div>
-<div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 2; overflow: hidden;">
-<img src="{img_src}" style="width: 400%; height: 400%; object-fit: cover; object-position: 45% 55%;">
-<div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-<div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-<div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
-Hard Exudate<br>(Detected)
-</div>
-</div>
-</div>
-</div>
-</div>
-""", unsafe_allow_html=True)
+    with hero_left:
+        st.markdown("""
+        <div style="padding-top: 40px;">
+            <div class="hero-title">Hard Exudate<br><span>Detection</span></div>
+            <div class="hero-subtitle">in Retinal Fundus Images using<br>Supervised Deep Learning</div>
+            <div class="hero-text">An AI-powered system for automatic detection of hard exudates in retinal fundus images, aiding in early diagnosis and management of diabetic retinopathy.</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with hero_right:
+        # Background rings and overlays
+        st.markdown("""
+        <div style="position: relative; width: 400px; height: 350px; margin: 0 auto;">
+            <div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
+            <div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
+            
+            <!-- Crosshair -->
+            <div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite; z-index: 10;"></div>
+            
+            <!-- Zoom Box -->
+            <div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 20; overflow: hidden;">
+                <div style="width: 100%; height: 100%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg') 45% 55%/400% no-repeat;"></div>
+                <div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+                <div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+                <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
+                    Hard Exudate<br>(Detected)
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Native Streamlit image inside the rings
+        st.image(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg",
+            width=300,
+            output_format="JPEG"
+        )
 
     st.markdown("<hr style='border-color: #1E3A5F; margin: 20px 0;'>", unsafe_allow_html=True)
 
