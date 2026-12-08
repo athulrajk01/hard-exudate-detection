@@ -217,8 +217,6 @@ st.markdown("<hr style='border-color: #1E3A5F; margin-top: 5px; margin-bottom: 3
 @st.cache_resource
 def load_model():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    
-    # --- GOOGLE DRIVE DOWNLOAD ---
     file_id = "18ruj_YuQljumzXpA-kkIJP2koVe2eLbD" 
     model_path = "best_model.pth"
     
@@ -286,15 +284,15 @@ if st.session_state.page == "Home":
 """, unsafe_allow_html=True)
 
     with hero_right:
-        # Render the image natively to guarantee it loads
+        # Use Streamlit native image to draw the retina
         st.image(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg",
-            use_container_width=True
+            width=300
         )
         
-        # Draw the overlays using absolute positioning relative to the image column
+        # Use CSS to draw the overlays exactly on top of the image
         st.markdown("""
-<div style="position: relative; margin-top: -320px; margin-left: 10px; width: 300px; height: 300px; pointer-events: none;">
+<div style="position: relative; margin-top: -320px; margin-left: 15px; width: 300px; height: 300px; pointer-events: none;">
     <div style="position: absolute; top: -20px; left: -10px; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1); z-index: 1;"></div>
     <div style="position: absolute; top: -30px; left: -20px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2); z-index: 1;"></div>
     <div style="position: absolute; top: -10px; left: 0; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 2;"></div>
@@ -303,7 +301,7 @@ if st.session_state.page == "Home":
 """, unsafe_allow_html=True)
         
         st.markdown("""
-<div style="position: relative; margin-top: -280px; margin-left: 250px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 20; overflow: hidden;">
+<div style="position: relative; margin-top: -310px; margin-left: 200px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 20; overflow: hidden;">
 <div style="width: 100%; height: 100%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg') 45% 55%/400% no-repeat;"></div>
 <div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
 <div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
