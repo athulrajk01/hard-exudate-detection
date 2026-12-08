@@ -6,7 +6,6 @@ import time
 import os
 import sys
 import base64
-import gdown
 from torchvision import transforms
 from streamlit_image_comparison import image_comparison
 
@@ -21,10 +20,21 @@ st.set_page_config(page_title="RetinaAI Dashboard", layout="wide", initial_sideb
 if "page" not in st.session_state:
     st.session_state.page = "Home"
 
-# --- EMBEDDED BASE64 IMAGE (GUARANTEED TO LOAD) ---
-# This is a small retinal image encoded directly into the text
-BASE64_IMG = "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"
-img_src = f"data:image/jpeg;base64,{BASE64_IMG}"
+# --- ROBUST IMAGE LOADER ---
+def get_base64_image(image_path):
+    if os.path.exists(image_path):
+        with open(image_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    return ""
+
+img_b64 = get_base64_image("retina_bg.jpg")
+if not img_b64:
+    img_b64 = get_base64_image("retina_bg.jpeg")
+
+if img_b64:
+    img_src = f"data:image/jpeg;base64,{img_b64}"
+else:
+    img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
 
 # --- EXTENSIVE CUSTOM CSS FOR PREMIUM MEDICAL UI ---
 st.markdown("""
@@ -45,6 +55,7 @@ html, body, [class*="css"] {
     color: #E2E8F0;
 }
 
+/* --- FORCE SIZES FOR HERO TEXT --- */
 .hero-title {
     font-size: 5rem !important;
     line-height: 1.1 !important;
@@ -81,36 +92,32 @@ p, span, label {
 footer {visibility: hidden;}
 header {visibility: hidden;}
 
+/* --- BIGGER, ATTRACTIVE BUBBLE BUTTONS --- */
 div.stButton > button {
     background-color: transparent;
     border: 2px solid transparent;
     color: #94A3B8;
+    font-weight: 700;
+    font-size: 1.5rem !important;
+    font-family: 'Outfit', sans-serif !important;
+    letter-spacing: 0.5px;
     border-radius: 50px;
-    padding: 10px 20px;
+    padding: 12px 20px;
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     width: 100%;
 }
-
-div.stButton > button div[data-testid="stMarkdownContainer"] p {
-    font-size: 1.6rem !important;
-    font-weight: 700 !important;
-    font-family: 'Outfit', sans-serif !important;
-    color: #94A3B8 !important;
-    margin: 0;
-    transition: color 0.3s ease;
-}
-
 div.stButton > button:hover {
+    color: #FFFFFF !important;
     background-color: rgba(0, 168, 255, 0.15);
     border: 2px solid #00A8FF;
     box-shadow: 0 0 15px rgba(0, 168, 255, 0.4);
     transform: translateY(-3px);
 }
-
-div.stButton > button:hover div[data-testid="stMarkdownContainer"] p {
-    color: #FFFFFF !important;
+div.stButton > button:active {
+    transform: translateY(1px);
 }
 
+/* --- CARDS & LAYOUT --- */
 .custom-card {
     background: #0D1B2A;
     border: 1px solid #1E3A5F;
@@ -219,14 +226,8 @@ st.markdown("<hr style='border-color: #1E3A5F; margin-top: 5px; margin-bottom: 3
 @st.cache_resource
 def load_model():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    file_id = "18ruj_YuQljumzXpA-kkIJP2koVe2eLbD" 
-    model_path = "best_model.pth"
-    
-    if not os.path.exists(model_path):
-        url = f"https://drive.google.com/uc?id={file_id}"
-        gdown.download(url, model_path, quiet=False)
-    
     model = build_model()
+    model_path = "outputs/checkpoints/best_model.pth"
     if os.path.exists(model_path):
         model.load_state_dict(torch.load(model_path, map_location=device))
         model.to(device)
@@ -274,35 +275,33 @@ def predict_full_image(model, img_rgb, device):
 # --- PAGE ROUTING ---
 
 if st.session_state.page == "Home":
-    hero_left, hero_right = st.columns([1.2, 1])
-
-    with hero_left:
-        st.markdown("""
-<div style="padding-top: 40px;">
+    st.markdown(f"""
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 0; flex-wrap: wrap;">
+<div style="flex: 1; min-width: 300px; padding-right: 40px;">
 <div class="hero-title">Hard Exudate<br><span>Detection</span></div>
 <div class="hero-subtitle">in Retinal Fundus Images using<br>Supervised Deep Learning</div>
 <div class="hero-text">An AI-powered system for automatic detection of hard exudates in retinal fundus images, aiding in early diagnosis and management of diabetic retinopathy.</div>
 </div>
-""", unsafe_allow_html=True)
 
-    with hero_right:
-        # 1. Draw the HTML rings and crosshair first
-        st.markdown(f"""
-<div style="position: relative; width: 400px; height: 350px; margin: 0 auto;">
-    <div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
-    <div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
-    <div style="position: absolute; top: 20px; left: 10px; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); background: url('{img_src}') center/cover; overflow: hidden; z-index: 1;">
-        <div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite;"></div>
-    </div>
-    <div style="position: absolute; top: 170px; left: 310px; width: 60px; height: 3px; background: #00A8FF; box-shadow: 0 0 10px #00A8FF; z-index: 1;"></div>
-    <div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 2; overflow: hidden;">
-        <div style="width: 100%; height: 100%; background: url('{img_src}') 45% 55%/400% no-repeat;"></div>
-        <div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-        <div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
-            Hard Exudate<br>(Detected)
-        </div>
-    </div>
+<div style="flex: 1; min-width: 350px; display: flex; justify-content: center;">
+<div style="position: relative; width: 400px; height: 350px;">
+<div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
+<div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
+<div style="position: absolute; top: 20px; left: 10px; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 1;">
+<img src="{img_src}" style="width: 100%; height: 100%; object-fit: cover;">
+<div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite;"></div>
+</div>
+<div style="position: absolute; top: 170px; left: 310px; width: 60px; height: 3px; background: #00A8FF; box-shadow: 0 0 10px #00A8FF; z-index: 1;"></div>
+<div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 2; overflow: hidden;">
+<img src="{img_src}" style="width: 400%; height: 400%; object-fit: cover; object-position: 45% 55%;">
+<div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+<div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
+Hard Exudate<br>(Detected)
+</div>
+</div>
+</div>
+</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -317,6 +316,7 @@ if st.session_state.page == "Home":
         uploaded_file = st.file_uploader("Drag & Drop your image here", type=["jpg", "png", "jpeg"], label_visibility="collapsed")
         st.markdown("<br>", unsafe_allow_html=True)
         threshold = st.slider("Detection Sensitivity", 0.1, 0.9, 0.5, help="Lower threshold catches faint exudates.")
+        glucose_level = st.slider("Patient Fasting Glucose (mg/dL)", 70, 300, 100, help="Normal fasting glucose is usually below 100 mg/dL.")
         compare_mode = st.toggle("Before/After Slider Mode", value=False)
         st.markdown('</div>', unsafe_allow_html=True)
 
@@ -351,18 +351,26 @@ if st.session_state.page == "Home":
             st.markdown('<div class="custom-card">', unsafe_allow_html=True)
             st.markdown('<h3>📊 Detection Result</h3>', unsafe_allow_html=True)
             
-            if lesion_percentage > 5.0:
-                st.markdown('<div class="status-box status-urgent">⚠️ Severe Exudate Burden Detected</div>', unsafe_allow_html=True)
-                severity = "Severe"
-            elif lesion_percentage > 2.0:
-                st.markdown('<div class="status-box status-urgent" style="background:#2D261A; color:#FCD34D !important; border-color:#F59E0B;">⚠️ Moderate Exudates Detected</div>', unsafe_allow_html=True)
-                severity = "Moderate"
-            elif lesion_percentage > 0.05:
-                st.markdown('<div class="status-box status-urgent" style="background:#1A2D2A; color:#6EE7B7 !important; border-color:#10B981;">⚠️ Mild Exudates Detected</div>', unsafe_allow_html=True)
-                severity = "Mild"
+            if lesion_percentage > 2.0 and glucose_level > 140:
+                st.markdown('<div class="status-box status-urgent">🚨 URGENT: Severe DR likely (High Glucose + Exudates)</div>', unsafe_allow_html=True)
+                severity = "Severe (Diabetic)"
+                recommendation = "Immediate ophthalmologist referral required."
+            elif lesion_percentage > 2.0 and glucose_level <= 140:
+                st.markdown('<div class="status-box status-urgent" style="background:#2D261A; color:#FCD34D !important; border-color:#F59E0B;">⚠️ MODERATE: Exudates present. Check for other causes.</div>', unsafe_allow_html=True)
+                severity = "Moderate (Non-Diabetic)"
+                recommendation = "Consider Hypertensive Retinopathy or RVO."
+            elif lesion_percentage > 0.05 and glucose_level > 140:
+                st.markdown('<div class="status-box status-urgent" style="background:#2D261A; color:#FCD34D !important; border-color:#F59E0B;">⚠️ MILD: Early DR suspected based on glucose.</div>', unsafe_allow_html=True)
+                severity = "Mild (Diabetic)"
+                recommendation = "Monitor glucose and repeat scan in 3 months."
+            elif lesion_percentage > 0.05 and glucose_level <= 140:
+                st.markdown('<div class="status-box status-normal">✅ Low Risk: Minor exudates, normal glucose.</div>', unsafe_allow_html=True)
+                severity = "Mild (Non-Diabetic)"
+                recommendation = "Routine follow-up."
             else:
-                st.markdown('<div class="status-box status-normal">✅ No Exudates Detected</div>', unsafe_allow_html=True)
+                st.markdown('<div class="status-box status-normal">✅ NORMAL: No exudates detected.</div>', unsafe_allow_html=True)
                 severity = "Normal"
+                recommendation = "Healthy retina."
                 
             st.markdown(f'''
             <div class="metric-row">
@@ -374,12 +382,16 @@ if st.session_state.page == "Home":
             <span class="metric-value">{lesion_percentage:.2f}%</span>
             </div>
             <div class="metric-row">
-            <span class="metric-label">Severity (DR Level)</span>
+            <span class="metric-label">Patient Glucose</span>
+            <span class="metric-value">{glucose_level} mg/dL</span>
+            </div>
+            <div class="metric-row">
+            <span class="metric-label">Clinical Assessment</span>
             <span class="metric-value">{severity}</span>
             </div>
             <div class="metric-row">
-            <span class="metric-label">Analysis Time</span>
-            <span class="metric-value">{inference_time:.2f}s</span>
+            <span class="metric-label">Recommendation</span>
+            <span class="metric-value" style="color:#00A8FF !important;">{recommendation}</span>
             </div>
             ''', unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
@@ -451,7 +463,7 @@ elif st.session_state.page == "About":
 <ul style="font-size: 1.1rem; line-height: 1.8; color: #94A3B8;">
 <li><strong>U-Net with EfficientNet-B0 Backbone:</strong> Specifically optimized for high-resolution 512x512 retinal patches to detect microscopic lesions.</li>
 <li><strong>Monte Carlo Dropout:</strong> Runs 10-15 forward passes during inference to mathematically calculate prediction variance, generating an <strong>Uncertainty Heatmap</strong>. This highlights areas where the AI is unsure, prompting human review.</li>
-<li><strong>Clinical Grading:</strong> Automatically categorizes the severity into Mild, Moderate, or Severe based on the exact percentage of retinal involvement.</li>
+<li><strong>Multimodal Clinical Fusion:</strong> Goes beyond image analysis by integrating the patient's Fasting Glucose level with the visual findings to differentiate between Diabetic and Non-Diabetic causes.</li>
 <li><strong>Sliding Window Inference:</strong> Capable of processing full-sized retinal images of any resolution by seamlessly stitching together 512x512 patches.</li>
 </ul>
 
