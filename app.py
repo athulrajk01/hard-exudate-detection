@@ -21,9 +21,6 @@ st.set_page_config(page_title="RetinaAI Dashboard", layout="wide", initial_sideb
 if "page" not in st.session_state:
     st.session_state.page = "Home"
 
-# --- RELIABLE ONLINE IMAGE (WORKING) ---
-img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
-
 # --- EXTENSIVE CUSTOM CSS FOR PREMIUM MEDICAL UI ---
 st.markdown("""
 <style>
@@ -79,6 +76,7 @@ p, span, label {
 footer {visibility: hidden;}
 header {visibility: hidden;}
 
+/* --- BIGGER, ATTRACTIVE BUBBLE BUTTONS --- */
 div.stButton > button {
     background-color: transparent;
     border: 2px solid transparent;
@@ -254,7 +252,7 @@ def predict_full_image(model, img_rgb, device):
             model.train() 
             preds = []
             with torch.no_grad():
-                for _ in range(3): # Reduced passes to speed up processing
+                for _ in range(3): 
                     probs = torch.sigmoid(model(img_tensor))
                     preds.append(probs.cpu().numpy()[0, 0])
             preds = np.array(preds)
@@ -284,22 +282,30 @@ if st.session_state.page == "Home":
 """, unsafe_allow_html=True)
 
     with hero_right:
-        st.markdown(f"""
-<div style="position: relative; width: 400px; height: 350px; margin: 0 auto;">
-    <div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
-    <div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
-    <div style="position: absolute; top: 20px; left: 10px; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); background: url('{img_src}') center/cover; overflow: hidden; z-index: 1;">
-        <div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite;"></div>
-    </div>
-    <div style="position: absolute; top: 170px; left: 310px; width: 60px; height: 3px; background: #00A8FF; box-shadow: 0 0 10px #00A8FF; z-index: 1;"></div>
-    <div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 2; overflow: hidden;">
-        <div style="width: 100%; height: 100%; background: url('{img_src}') 45% 55%/400% no-repeat;"></div>
-        <div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-        <div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
-        <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
-            Hard Exudate<br>(Detected)
-        </div>
-    </div>
+        # Render the image natively to guarantee it loads
+        st.image(
+            "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg",
+            width=300
+        )
+        
+        # Draw the glowing rings and zoom box ON TOP of the image
+        st.markdown("""
+<div style="position: relative; margin-top: -315px; margin-left: 10px; width: 300px; height: 300px; pointer-events: none;">
+    <div style="position: absolute; top: -20px; left: -10px; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1); z-index: 1;"></div>
+    <div style="position: absolute; top: -30px; left: -20px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2); z-index: 1;"></div>
+    <div style="position: absolute; top: -10px; left: 0; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 2;"></div>
+    <div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite; z-index: 3;"></div>
+</div>
+""", unsafe_allow_html=True)
+        
+        st.markdown("""
+<div style="position: relative; margin-top: -280px; margin-left: 200px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 20; overflow: hidden;">
+<div style="width: 100%; height: 100%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg') 45% 55%/400% no-repeat;"></div>
+<div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+<div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
+<div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
+Hard Exudate<br>(Detected)
+</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -393,7 +399,7 @@ if st.session_state.page == "Home":
     else:
         with col_input:
             st.markdown('<div class="custom-card" style="display:flex; justify-content:center; align-items:center; min-height:300px;">', unsafe_allow_html=True)
-            st.markdown('<p style="color:#64748B;">Input image will appear here.</p>', unsafe_allow_html=True)
+            st.markdown('<p style="color:#64748B;">Upload an image to see the results.</p>', unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
             
         with col_result:
