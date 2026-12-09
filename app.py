@@ -76,7 +76,6 @@ p, span, label {
 footer {visibility: hidden;}
 header {visibility: hidden;}
 
-/* --- BIGGER, ATTRACTIVE BUBBLE BUTTONS --- */
 div.stButton > button {
     background-color: transparent;
     border: 2px solid transparent;
@@ -282,13 +281,13 @@ if st.session_state.page == "Home":
 """, unsafe_allow_html=True)
 
     with hero_right:
-        # Render the image natively to guarantee it loads
+        # 1. Render the actual image using Streamlit's native function
         st.image(
             "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg",
             width=300
         )
         
-        # Draw the glowing rings and zoom box ON TOP of the image
+        # 2. Draw the glowing rings and overlays EXACTLY on top of the image
         st.markdown("""
 <div style="position: relative; margin-top: -315px; margin-left: 10px; width: 300px; height: 300px; pointer-events: none;">
     <div style="position: absolute; top: -20px; left: -10px; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1); z-index: 1;"></div>
@@ -328,6 +327,15 @@ Hard Exudate<br>(Detected)
         img_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
         img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         
+        # Resize image for speed
+        max_size = 1024
+        h, w, _ = img_rgb.shape
+        if max(h, w) > max_size:
+            scale = max_size / max(h, w)
+            new_w, new_h = int(w * scale), int(h * scale)
+            img_rgb = cv2.resize(img_rgb, (new_w, new_h))
+            img_bgr = cv2.resize(img_bgr, (new_w, new_h))
+
         with st.spinner('Analyzing image...'):
             start_time = time.time()
             mean_pred, uncertainty = predict_full_image(model, img_rgb, device)
@@ -399,7 +407,7 @@ Hard Exudate<br>(Detected)
     else:
         with col_input:
             st.markdown('<div class="custom-card" style="display:flex; justify-content:center; align-items:center; min-height:300px;">', unsafe_allow_html=True)
-            st.markdown('<p style="color:#64748B;">Upload an image to see the results.</p>', unsafe_allow_html=True)
+            st.markdown('<p style="color:#64748B;">Input image will appear here.</p>', unsafe_allow_html=True)
             st.markdown('</div>', unsafe_allow_html=True)
             
         with col_result:
