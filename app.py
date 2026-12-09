@@ -6,6 +6,7 @@ import time
 import os
 import sys
 import base64
+import requests
 from torchvision import transforms
 from streamlit_image_comparison import image_comparison
 
@@ -228,7 +229,9 @@ def load_model():
     
     if not os.path.exists(model_path):
         url = f"https://drive.google.com/uc?id={file_id}"
-        gdown.download(url, model_path, quiet=False)
+        response = requests.get(url)
+        with open(model_path, "wb") as f:
+            f.write(response.content)
     
     model = build_model()
     if os.path.exists(model_path):
@@ -260,7 +263,7 @@ def predict_full_image(model, img_rgb, device):
             model.train() 
             preds = []
             with torch.no_grad():
-                for _ in range(3): # Reduced to 3 passes for speed
+                for _ in range(3): 
                     probs = torch.sigmoid(model(img_tensor))
                     preds.append(probs.cpu().numpy()[0, 0])
             preds = np.array(preds)
@@ -278,7 +281,6 @@ def predict_full_image(model, img_rgb, device):
 # --- PAGE ROUTING ---
 
 if st.session_state.page == "Home":
-    # The original working image hero section
     st.markdown(f"""
 <div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 0; flex-wrap: wrap;">
 <div style="flex: 1; min-width: 300px; padding-right: 40px;">
@@ -321,18 +323,13 @@ Hard Exudate<br>(Detected)
         st.markdown("<br>", unsafe_allow_html=True)
         threshold = st.slider("Detection Sensitivity", 0.1, 0.9, 0.5, help="Lower threshold catches faint exudates.")
         compare_mode = st.toggle("Before/After Slider Mode", value=False)
-        
-        # The button to trigger analysis
-        analyze_btn = st.button("🚀 Run Analysis", use_container_width=True)
-        
         st.markdown('</div>', unsafe_allow_html=True)
 
-    if uploaded_file is not None and analyze_btn and model is not None:
+    if uploaded_file is not None and model is not None:
         file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
         img_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
         img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         
-        # Resize for speed
         max_size = 1024
         h, w, _ = img_rgb.shape
         if max(h, w) > max_size:
