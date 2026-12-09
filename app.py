@@ -6,7 +6,6 @@ import time
 import os
 import sys
 import base64
-import gdown
 from torchvision import transforms
 from streamlit_image_comparison import image_comparison
 
@@ -20,6 +19,22 @@ st.set_page_config(page_title="RetinaAI Dashboard", layout="wide", initial_sideb
 # --- INITIALIZE SESSION STATE FOR NAVIGATION ---
 if "page" not in st.session_state:
     st.session_state.page = "Home"
+
+# --- ROBUST IMAGE LOADER ---
+def get_base64_image(image_path):
+    if os.path.exists(image_path):
+        with open(image_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    return ""
+
+img_b64 = get_base64_image("retina_bg.jpg")
+if not img_b64:
+    img_b64 = get_base64_image("retina_bg.jpeg")
+
+if img_b64:
+    img_src = f"data:image/jpeg;base64,{img_b64}"
+else:
+    img_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg"
 
 # --- EXTENSIVE CUSTOM CSS FOR PREMIUM MEDICAL UI ---
 st.markdown("""
@@ -80,30 +95,24 @@ div.stButton > button {
     background-color: transparent;
     border: 2px solid transparent;
     color: #94A3B8;
+    font-weight: 700;
+    font-size: 1.5rem !important;
+    font-family: 'Outfit', sans-serif !important;
+    letter-spacing: 0.5px;
     border-radius: 50px;
-    padding: 10px 20px;
+    padding: 12px 20px;
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     width: 100%;
 }
-
-div.stButton > button div[data-testid="stMarkdownContainer"] p {
-    font-size: 1.6rem !important;
-    font-weight: 700 !important;
-    font-family: 'Outfit', sans-serif !important;
-    color: #94A3B8 !important;
-    margin: 0;
-    transition: color 0.3s ease;
-}
-
 div.stButton > button:hover {
+    color: #FFFFFF !important;
     background-color: rgba(0, 168, 255, 0.15);
     border: 2px solid #00A8FF;
     box-shadow: 0 0 15px rgba(0, 168, 255, 0.4);
     transform: translateY(-3px);
 }
-
-div.stButton > button:hover div[data-testid="stMarkdownContainer"] p {
-    color: #FFFFFF !important;
+div.stButton > button:active {
+    transform: translateY(1px);
 }
 
 .custom-card {
@@ -251,7 +260,7 @@ def predict_full_image(model, img_rgb, device):
             model.train() 
             preds = []
             with torch.no_grad():
-                for _ in range(3): 
+                for _ in range(3): # Reduced to 3 passes for speed
                     probs = torch.sigmoid(model(img_tensor))
                     preds.append(probs.cpu().numpy()[0, 0])
             preds = np.array(preds)
@@ -269,41 +278,33 @@ def predict_full_image(model, img_rgb, device):
 # --- PAGE ROUTING ---
 
 if st.session_state.page == "Home":
-    hero_left, hero_right = st.columns([1.2, 1])
-
-    with hero_left:
-        st.markdown("""
-<div style="padding-top: 40px;">
+    # The original working image hero section
+    st.markdown(f"""
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 20px 0; flex-wrap: wrap;">
+<div style="flex: 1; min-width: 300px; padding-right: 40px;">
 <div class="hero-title">Hard Exudate<br><span>Detection</span></div>
 <div class="hero-subtitle">in Retinal Fundus Images using<br>Supervised Deep Learning</div>
 <div class="hero-text">An AI-powered system for automatic detection of hard exudates in retinal fundus images, aiding in early diagnosis and management of diabetic retinopathy.</div>
 </div>
-""", unsafe_allow_html=True)
 
-    with hero_right:
-        # 1. Render the actual image using Streamlit's native function
-        st.image(
-            "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg",
-            width=300
-        )
-        
-        # 2. Draw the glowing rings and overlays EXACTLY on top of the image
-        st.markdown("""
-<div style="position: relative; margin-top: -315px; margin-left: 10px; width: 300px; height: 300px; pointer-events: none;">
-    <div style="position: absolute; top: -20px; left: -10px; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1); z-index: 1;"></div>
-    <div style="position: absolute; top: -30px; left: -20px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2); z-index: 1;"></div>
-    <div style="position: absolute; top: -10px; left: 0; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 2;"></div>
-    <div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite; z-index: 3;"></div>
+<div style="flex: 1; min-width: 350px; display: flex; justify-content: center;">
+<div style="position: relative; width: 400px; height: 350px;">
+<div style="position: absolute; top: 10px; left: 0; width: 320px; height: 320px; border-radius: 50%; border: 2px dashed rgba(0,168,255,0.4); box-shadow: 0 0 20px rgba(0,168,255,0.1);"></div>
+<div style="position: absolute; top: 0; left: -10px; width: 340px; height: 340px; border-radius: 50%; border: 1px solid rgba(0,168,255,0.2);"></div>
+<div style="position: absolute; top: 20px; left: 10px; width: 300px; height: 300px; border-radius: 50%; border: 3px solid #00A8FF; box-shadow: 0 0 40px rgba(0,168,255,0.8), inset 0 0 20px rgba(0,168,255,0.5); overflow: hidden; z-index: 1;">
+<img src="{img_src}" style="width: 100%; height: 100%; object-fit: cover;">
+<div style="position: absolute; top: 55%; left: 45%; width: 40px; height: 40px; border: 2px dashed #FFF; box-shadow: 0 0 20px #FFF; animation: pulse 2s infinite;"></div>
 </div>
-""", unsafe_allow_html=True)
-        
-        st.markdown("""
-<div style="position: relative; margin-top: -280px; margin-left: 200px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 20; overflow: hidden;">
-<div style="width: 100%; height: 100%; background: url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Fundus_photograph_of_normal_left_eye.jpg/800px-Fundus_photograph_of_normal_left_eye.jpg') 45% 55%/400% no-repeat;"></div>
+<div style="position: absolute; top: 170px; left: 310px; width: 60px; height: 3px; background: #00A8FF; box-shadow: 0 0 10px #00A8FF; z-index: 1;"></div>
+<div style="position: absolute; top: 40px; right: -30px; width: 160px; height: 160px; border-radius: 12px; border: 2px solid #00A8FF; background: #000; box-shadow: 0 0 30px rgba(0,168,255,0.8), inset 0 0 15px rgba(0,168,255,0.3); z-index: 2; overflow: hidden;">
+<img src="{img_src}" style="width: 400%; height: 400%; object-fit: cover; object-position: 45% 55%;">
 <div style="position: absolute; top: 30px; left: 20px; width: 25px; height: 25px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
 <div style="position: absolute; top: 70px; left: 50px; width: 35px; height: 35px; border: 1px dashed #FFF; box-shadow: 0 0 10px #FFF;"></div>
 <div style="position: absolute; bottom: 0; left: 0; right: 0; background: rgba(13, 27, 42, 0.85); backdrop-filter: blur(5px); padding: 10px; text-align: center; color: #FFF; font-size: 0.9rem; font-weight: bold; border-top: 2px solid #00A8FF; text-shadow: 0 0 10px #00A8FF;">
 Hard Exudate<br>(Detected)
+</div>
+</div>
+</div>
 </div>
 </div>
 """, unsafe_allow_html=True)
@@ -320,14 +321,18 @@ Hard Exudate<br>(Detected)
         st.markdown("<br>", unsafe_allow_html=True)
         threshold = st.slider("Detection Sensitivity", 0.1, 0.9, 0.5, help="Lower threshold catches faint exudates.")
         compare_mode = st.toggle("Before/After Slider Mode", value=False)
+        
+        # The button to trigger analysis
+        analyze_btn = st.button("🚀 Run Analysis", use_container_width=True)
+        
         st.markdown('</div>', unsafe_allow_html=True)
 
-    if uploaded_file is not None and model is not None:
+    if uploaded_file is not None and analyze_btn and model is not None:
         file_bytes = np.asarray(bytearray(uploaded_file.read()), dtype=np.uint8)
         img_bgr = cv2.imdecode(file_bytes, cv2.IMREAD_COLOR)
         img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         
-        # Resize image for speed
+        # Resize for speed
         max_size = 1024
         h, w, _ = img_rgb.shape
         if max(h, w) > max_size:
